@@ -6,13 +6,15 @@ Manhattan University · September 23, 2025
 **Authors:** Daniel Rawdah and Massimo Tatta  
 **Submitted to:** Professor Wang
 
-This project documents three combinational logic designs implemented in Verilog and demonstrated using Quartus Prime, ModelSim, and the Altera DE2-115 FPGA board:
+This project contains three combinational logic designs implemented in Verilog and demonstrated with Quartus Prime, ModelSim, and the Altera DE2-115 FPGA board:
 
 1. 2-bit unsigned greater-than comparator
 2. 4-bit unsigned greater-than comparator
 3. Enabled 2-to-4 decoder
 
-## Project contents
+The repository focuses on the **actual circuit implementations, truth tables, and ModelSim simulation evidence**. It does not reproduce or embed the lab report.
+
+## Repository structure
 
 ```text
 .
@@ -24,98 +26,156 @@ This project documents three combinational logic designs implemented in Verilog 
 │   └── decoder.v
 ├── sim/
 │   └── tb_lab1.v
-└── FPGA_Lab_Images/
-    └── images/       # Original extracted figures retained as source assets
+└── assets/
+    ├── truth-table-2bit-comparator.jpg
+    ├── truth-table-2to4-decoder.jpg
+    ├── modelsim-2bit-comparator.jpg
+    ├── modelsim-4bit-comparator-part1.jpg
+    ├── modelsim-4bit-comparator-part2.jpg
+    └── modelsim-2to4-decoder.jpg
 ```
 
-The Verilog files are clean, readable transcriptions of the designs documented in the report. The testbench is an additional verification aid created for this repository; it is not claimed to be part of the original submitted report.
+## 1. 2-bit unsigned greater-than comparator
 
-## Report walkthrough and full-page evidence
+The circuit compares two 2-bit values, (A B) and (C D), and asserts `gt` only when the first value is greater than the second. The truth table below is taken from the original lab work.
 
-The images below are **complete pages from the original 11-page report**, not cropped extracts. Keeping each page intact preserves the surrounding labels, handwritten derivations, code, simulation traces, and board photographs. Captions identify the specific evidence to look at on each page.
+![Original 2-bit comparator truth table](assets/truth-table-2bit-comparator.jpg)
 
-**Source report:** *Embedded Systems Lab*, EECE 321, September 23, 2025. Page numbers refer to the PDF's page numbering.
+### Verilog implementation
 
-### Part 1 — 2-bit greater-than comparator
+Source file: [`src/gt_2bit.v`](src/gt_2bit.v)
 
-**Page 3 — Design derivation.** Refer to the truth table and Karnaugh map, then follow the handwritten Boolean minimization. The resulting expression is:
+```verilog
+module gt_2bit (
+    input  wire [1:0] a,
+    input  wire [1:0] b,
+    output wire       gt
+);
+    wire sum1, sum2, sum3;
 
-```text
-gt = A·C' + B·C'·D' + A·B·D'
+    assign sum1 = a[0] & ~b[1] & ~b[0];
+    assign sum2 = a[1] & a[0] & ~b[0];
+    assign sum3 = a[1] & ~b[1];
+
+    assign gt = sum1 | sum2 | sum3;
+endmodule
 ```
 
-![Complete original report page 3 — 2-bit comparator truth table and Karnaugh-map derivation](FPGA_Lab_Full_Report_Pages/fpga_pages_web/page-03.jpg)
+### ModelSim simulation
 
-**Page 6 — Verilog implementation.** The original report's code is shown in context on this complete page. The repository transcription is in `src/gt_2bit.v`.
+The waveform below is the original ModelSim simulation capture. It shows the two 2-bit inputs changing and the comparator output responding to whether (a>b).
 
-### Part 2 — 4-bit greater-than comparator
+![2-bit comparator ModelSim waveform](assets/modelsim-2bit-comparator.jpg)
 
-**Page 4 — Comparison strategy.** Refer to the upper/lower two-bit grouping, decision flowchart, and accompanying explanation. The circuit compares the upper halves first; the lower halves matter only when the upper halves are equal.
+## 2. 4-bit unsigned greater-than comparator
 
-![Complete original report page 4 — 4-bit comparator grouping and decision flowchart](FPGA_Lab_Full_Report_Pages/fpga_pages_web/page-04.jpg)
-
-The comparison relationship is:
+The 4-bit comparator divides each input into upper and lower 2-bit groups. It compares the upper groups first. The lower groups determine the result only when the upper groups are equal.
 
 ```text
 greaterThan = upper_gt | (upper_eq & low_gt)
 ```
 
-### Part 3 — Enabled 2-to-4 decoder
+### Supporting equality module
 
-**Page 5 — Logic derivation.** Refer to the complete truth table and the Karnaugh-map derivations for the four decoder outputs.
+Source file: [`src/eq2.v`](src/eq2.v)
 
-![Complete original report page 5 — decoder truth table and Karnaugh-map derivations](FPGA_Lab_Full_Report_Pages/fpga_pages_web/page-05.jpg)
+```verilog
+module eq2 (
+    input  wire [1:0] a,
+    input  wire [1:0] b,
+    output wire       eqb
+);
+    assign eqb = (a == b);
+endmodule
+```
 
-The decoder uses an active-high enable. When disabled, all outputs are zero. When enabled, exactly one output is asserted:
+### Verilog implementation
 
-| Enable | Input | Output `b[3:0]` |
-|---:|:---:|:---:|
-| 0 | XX | 0000 |
-| 1 | 00 | 0001 |
-| 1 | 01 | 0010 |
-| 1 | 10 | 0100 |
-| 1 | 11 | 1000 |
+Source file: [`src/gt_4bit.v`](src/gt_4bit.v)
 
-### Shared implementation, simulation, and hardware evidence
+```verilog
+module gt_4 (
+    input  wire [3:0] input_A,
+    input  wire [3:0] input_B,
+    output wire       greaterThan
+);
+    wire upper_gt;
+    wire upper_eq;
+    wire low_gt;
 
-**Page 6 — Original Verilog code and explanation.** This page contains the report's code implementations and accompanying discussion for the designs. The repository's readable Verilog files are transcriptions, not replacements for the original report evidence.
+    gt_2bit gt_2bit_hi_unit (
+        .a(input_A[3:2]),
+        .b(input_B[3:2]),
+        .gt(upper_gt)
+    );
 
-![Complete original report page 6 — Verilog code and explanation](FPGA_Lab_Full_Report_Pages/fpga_pages_web/page-06.jpg)
+    eq2 eq2_unit (
+        .a(input_A[3:2]),
+        .b(input_B[3:2]),
+        .eqb(upper_eq)
+    );
 
-**Page 7 — ModelSim simulation.** Refer to the waveform and signal transitions for the comparator simulations.
+    gt_2bit gt_2bit_lo_unit (
+        .a(input_A[1:0]),
+        .b(input_B[1:0]),
+        .gt(low_gt)
+    );
 
-![Complete original report page 7 — ModelSim simulation evidence](FPGA_Lab_Full_Report_Pages/fpga_pages_web/page-07.jpg)
+    assign greaterThan = upper_gt | (upper_eq & low_gt);
+endmodule
+```
 
-**Page 8 — ModelSim simulation.** This page continues the simulation evidence, including the remaining waveform results.
+### ModelSim simulation
 
-![Complete original report page 8 — continued ModelSim simulation evidence](FPGA_Lab_Full_Report_Pages/fpga_pages_web/page-08.jpg)
+These are the two original ModelSim waveform captures for the 4-bit comparator.
 
-**Page 9 — 2-bit comparator board demonstration.** Refer to the complete page for the physical DE2-115 demonstration.
+![4-bit comparator ModelSim waveform — first capture](assets/modelsim-4bit-comparator-part1.jpg)
 
-![Complete original report page 9 — 2-bit comparator hardware demonstration](FPGA_Lab_Full_Report_Pages/fpga_pages_web/page-09.jpg)
+![4-bit comparator ModelSim waveform — second capture](assets/modelsim-4bit-comparator-part2.jpg)
 
-**Page 10 — 4-bit comparator and decoder board demonstrations.** Refer to the complete page for the physical hardware results for these two designs.
+The lab report does not provide a complete 256-row 4-bit truth-table image; the simulation waveforms are shown as the original verification evidence.
 
-![Complete original report page 10 — 4-bit comparator and decoder hardware demonstrations](FPGA_Lab_Full_Report_Pages/fpga_pages_web/page-10.jpg)
+## 3. Enabled 2-to-4 decoder
 
-## Design summary
+The decoder has a 2-bit input `a`, an active-high enable `en`, and a 4-bit output `b`. When `en=0`, all outputs are zero. When `en=1`, exactly one output is asserted for each input combination.
 
-- **2-bit comparator:** The report's expression uses inputs A and B for `a[1:0]`, and C and D for `b[1:0]`.
-- **4-bit comparator:** Compares the upper two bits first and uses the lower two bits only when the upper halves match. The implementation in `src/gt_4bit.v` reuses the 2-bit greater-than module and a 2-bit equality module.
-- **Enabled 2-to-4 decoder:** Uses an active-high enable and asserts one output for each 2-bit input combination when enabled.
+![Original enabled 2-to-4 decoder truth tables](assets/truth-table-2to4-decoder.jpg)
+
+### Verilog implementation
+
+Source file: [`src/decoder.v`](src/decoder.v)
+
+```verilog
+module decoder (
+    input  wire [1:0] a,
+    input  wire       en,
+    output wire [3:0] b
+);
+    assign b[3] = en &  a[1] &  a[0];
+    assign b[2] = en &  a[1] & ~a[0];
+    assign b[1] = en & ~a[1] &  a[0];
+    assign b[0] = en & ~a[1] & ~a[0];
+endmodule
+```
+
+### ModelSim simulation
+
+The original waveform shows the decoder output remaining `0000` while disabled, then selecting the corresponding output bit as the 2-bit input changes.
+
+![2-to-4 decoder ModelSim waveform](assets/modelsim-2to4-decoder.jpg)
 
 ## Source-level verification
 
-The self-checking testbench in `sim/tb_lab1.v` exhaustively checks all input combinations:
+The repository also includes a self-checking testbench in [`sim/tb_lab1.v`](sim/tb_lab1.v). It checks every possible input combination:
 
-| Circuit | Cases |
+| Circuit | Test cases |
 |---|---:|
 | 2-bit comparator | 16 |
 | 4-bit comparator | 256 |
 | Enabled 2-to-4 decoder | 8 |
 | **Total** | **280** |
 
-Run from the repository root with Icarus Verilog:
+Run it from the repository root with Icarus Verilog:
 
 ```bash
 iverilog -g2001 -o lab1_tb \
@@ -123,7 +183,7 @@ iverilog -g2001 -o lab1_tb \
 vvp lab1_tb
 ```
 
-A successful run prints `PASS: all 280 test cases passed.` This is a source-level testbench, not a rerun of the original Quartus/ModelSim projects or a fresh physical-board test.
+A successful run prints `PASS: all 280 test cases passed.` This testbench is an additional repository verification aid; it is separate from the original ModelSim captures shown above.
 
 ## Tools
 
@@ -135,6 +195,4 @@ A successful run prints `PASS: all 280 test cases passed.` This is a source-leve
 
 ## Reproducibility notes
 
-The repository contains the source-level Verilog and testbench. It does not currently include the original Quartus project archive, pin-assignment file, or ModelSim project files, so recreating the exact hardware setup requires those original configuration files.
-
-**Figure policy:** The report's original pages are the source of truth for the derivations, code screenshots, simulation captures, and board photographs. The repository should show complete report pages rather than detached crops, and captions should identify the relevant page and the specific part being discussed.
+The repository includes the Verilog source and a source-level testbench. It does not currently include the original Quartus project archive, pin-assignment file, or ModelSim project files. The waveform images are the original simulation evidence from the lab work, not newly generated simulations.

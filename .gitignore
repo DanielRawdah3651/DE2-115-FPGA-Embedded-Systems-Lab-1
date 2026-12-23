@@ -1,0 +1,13 @@
+# Verilog simulation outputs
+*.vcd
+*.vvp
+lab1_tb
+
+# Quartus-generated output
+db/
+incremental_db/
+output_files/
+*.sof
+*.pof
+*.jdi
+*.rbf

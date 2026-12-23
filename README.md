@@ -1,135 +1,165 @@
-# DE2-115 FPGA Embedded Systems Lab 1
+# DE2-115 FPGA Embedded Systems — Lab 1
 
-<p align="center">
-  <strong>2-bit and 4-bit greater-than comparators and a 2-to-4 decoder in Verilog</strong><br>
-  Designed in Quartus Prime, simulated in ModelSim, and tested on the DE2-115 board
-</p>
+**EECE 321 · Embedded Systems Design**  
+Manhattan University · September 23, 2025
 
-**Course:** EECE 321 Embedded Systems Design, Manhattan University  
-**Lab:** Lab 1  
-**Date:** 9/23/25  
 **Authors:** Daniel Rawdah and Massimo Tatta  
 **Submitted to:** Professor Wang
 
----
+This lab implements and tests three combinational logic circuits in Verilog using Quartus Prime, ModelSim, and the Altera DE2-115 FPGA board:
 
-## Overview
+1. A 2-bit unsigned greater-than comparator
+2. A 4-bit unsigned greater-than comparator
+3. An enabled 2-to-4 decoder
 
-The goal of this lab was to get comfortable with the FPGA workflow: write Verilog in Quartus Prime, check it in a ModelSim simulation, assign pins in the pin planner, and confirm the result on the board. We built three combinational circuits:
-
-- A 2-bit greater-than comparator
-- A 4-bit greater-than comparator
-- A 2-to-4 decoder with an enable input
-
-The lab reinforced the truth-table and Karnaugh-map methods from our Digital Systems course (EECE 229).
-
-| Circuit | Inputs | Output | Board I/O |
-|---|---|---|---|
-| 2-bit greater-than | Two 2-bit values | 1 if the first is greater | Switches in, one LED out |
-| 4-bit greater-than | Two 4-bit values | 1 if the first is greater | Eight switches in, one LED out |
-| 2-to-4 decoder | Enable plus a 2-bit input | 4 outputs, one active at most | Three switches in, four LEDs out |
+The repository includes the report figures, a cleaned and runnable transcription of the Verilog designs, and an additional exhaustive simulation testbench.
 
 ---
 
-## 1. 2-bit greater-than
-
-The circuit compares two 2-bit inputs and outputs 1 only if the first is greater than the second. With the first input as A, B and the second as C, D, there are four inputs and 16 combinations. We wrote the truth table and used a Karnaugh map to reach the output expression:
+## Repository layout
 
 ```text
-Out = A C' + B C' D' + A B D'
+.
+├── README.md
+├── src/
+│   ├── gt_2bit.v       # 2-bit greater-than comparator
+│   ├── eq2.v           # 2-bit equality comparator
+│   ├── gt_4bit.v       # Hierarchical 4-bit comparator
+│   └── decoder.v       # Enabled 2-to-4 decoder
+├── sim/
+│   └── tb_lab1.v       # Self-checking exhaustive testbench
+└── FPGA_Lab_Images/
+    └── images/         # Figures and results from the lab report
 ```
 
-For example, with A B = 01 and C D = 00, the output is 1, because 1 > 0.
+The source files in `src/` are clean, standalone Verilog versions of the designs documented in the submitted report. The testbench in `sim/` is an added verification aid; it is not presented as an original screenshot or artifact from the 2025 lab submission.
 
-<table>
-  <tr>
-    <td align="center"><img src="FPGA_Lab_Images/images/lab1_2bit_gt_truth_table_kmap_1.jpg" width="440" alt="2-bit greater-than truth table and Karnaugh map, part 1"><br><sub>Truth table and K-map work (1 of 2).</sub></td>
-    <td align="center"><img src="FPGA_Lab_Images/images/lab1_2bit_gt_truth_table_kmap_2.jpg" width="440" alt="2-bit greater-than truth table and Karnaugh map, part 2"><br><sub>Truth table and K-map work (2 of 2).</sub></td>
-  </tr>
-</table>
+## 1. 2-bit greater-than comparator
 
-<p align="center">
-  <img src="FPGA_Lab_Images/images/lab1_2bit_gt_verilog_code.jpg" width="680" alt="Verilog code for the 2-bit greater-than circuit"><br>
-  <sub>Verilog code.</sub>
-</p>
+The comparator checks two unsigned 2-bit values. Let the first input be (A B) and the second be (C D), with the most significant bit written first. The output is high only when the first value is strictly greater.
 
-<table>
-  <tr>
-    <td align="center"><img src="FPGA_Lab_Images/images/lab1_2bit_gt_modelsim.jpg" width="440" alt="ModelSim results for the 2-bit greater-than circuit"><br><sub>ModelSim results.</sub></td>
-    <td align="center"><img src="FPGA_Lab_Images/images/lab1_2bit_gt_board_result.jpg" width="440" alt="DE2-115 board result for the 2-bit greater-than circuit"><br><sub>Board result.</sub></td>
-  </tr>
-</table>
-
-The simulation matched the truth table. On the board, an input of 10 against 01 turned the LED on.
-
----
-
-## 2. 4-bit greater-than
-
-The 4-bit comparator works the same way on two 4-bit inputs. We built it from the 2-bit greater-than circuit and a 2-bit equality comparator that we wrote for this lab, a module named `eq2`. Each 4-bit input is split into an upper and a lower 2-bit half. The first input is greater if the upper half is greater, or if the upper halves are equal and the lower half is greater:
+The truth table and Karnaugh-map work in the report produce:
 
 ```text
-Out = upper_gt + (upper_eq * low_gt)
+gt = A·C' + B·C'·D' + A·B·D'
 ```
 
-<p align="center">
-  <img src="FPGA_Lab_Images/images/lab1_4bit_gt_derivation.jpg" width="680" alt="4-bit greater-than derivation"><br>
-  <sub>4-bit derivation.</sub>
-</p>
+In the Verilog module, `a[1]`, `a[0]`, `b[1]`, and `b[0]` correspond to (A), (B), (C), and (D), respectively.
 
-<p align="center">
-  <img src="FPGA_Lab_Images/images/lab1_4bit_gt_verilog_code.jpg" width="680" alt="Verilog code for the 4-bit greater-than circuit"><br>
-  <sub>Verilog code.</sub>
-</p>
+**Derivation**
 
-<table>
-  <tr>
-    <td align="center"><img src="FPGA_Lab_Images/images/lab1_4bit_gt_modelsim_1.jpg" width="440" alt="ModelSim results for the 4-bit greater-than circuit, segment 1"><br><sub>ModelSim results (segment 1).</sub></td>
-    <td align="center"><img src="FPGA_Lab_Images/images/lab1_4bit_gt_modelsim_2.jpg" width="440" alt="ModelSim results for the 4-bit greater-than circuit, segment 2"><br><sub>ModelSim results (segment 2).</sub></td>
-  </tr>
-</table>
+| Truth table and K-map — first page | Truth table and K-map — second page |
+|---|---|
+| ![2-bit comparator truth table and K-map, page 1](FPGA_Lab_Images/images/lab1_2bit_gt_truth_table_kmap_1.jpg) | ![2-bit comparator truth table and K-map, page 2](FPGA_Lab_Images/images/lab1_2bit_gt_truth_table_kmap_2.jpg) |
 
-<p align="center">
-  <img src="FPGA_Lab_Images/images/lab1_4bit_gt_board_result.jpg" width="560" alt="DE2-115 board result for the 4-bit greater-than circuit"><br>
-  <sub>Board result.</sub>
-</p>
+**Implementation and results**
 
-The simulation gave 1 when the first input was greater and 0 when it was less than or equal to the second. For example, with the first input at 1000, the output stayed 1 until the second input reached 1000 and above. On the board, 0111 against 0011 gave an output of 1. Eight switches set the two inputs and one LED showed the output.
+![2-bit comparator Verilog from the report](FPGA_Lab_Images/images/lab1_2bit_gt_verilog_code.jpg)
+
+| ModelSim simulation | DE2-115 board demonstration |
+|---|---|
+| ![2-bit comparator ModelSim waveform](FPGA_Lab_Images/images/lab1_2bit_gt_modelsim.jpg) | ![2-bit comparator board result](FPGA_Lab_Images/images/lab1_2bit_gt_board_result.jpg) |
+
+The report describes the board example as (10 > 01), with the output LED on.
+
+## 2. 4-bit greater-than comparator
+
+The 4-bit comparator divides each input into upper and lower 2-bit sections. It compares the upper sections first. The lower sections matter only when the upper sections are equal.
+
+```text
+greaterThan = upper_gt | (upper_eq & low_gt)
+```
+
+The design reuses the 2-bit greater-than comparator and a 2-bit equality comparator. This is a hierarchical implementation of the comparison rule.
+
+**Derivation**
+
+![4-bit comparator bit grouping and decision flowchart](FPGA_Lab_Images/images/lab1_4bit_gt_derivation.jpg)
+
+**Implementation and results**
+
+![4-bit comparator Verilog from the report](FPGA_Lab_Images/images/lab1_4bit_gt_verilog_code.jpg)
+
+| ModelSim simulation — segment 1 | ModelSim simulation — segment 2 |
+|---|---|
+| ![4-bit comparator waveform, segment 1](FPGA_Lab_Images/images/lab1_4bit_gt_modelsim_1.jpg) | ![4-bit comparator waveform, segment 2](FPGA_Lab_Images/images/lab1_4bit_gt_modelsim_2.jpg) |
+
+![4-bit comparator board result](FPGA_Lab_Images/images/lab1_4bit_gt_board_result.jpg)
+
+The report's board example uses (0111 > 0011), so the comparator output is 1. The report also describes the simulation transition at equality: when the first input is (1000), the output changes from 1 to 0 when the second input reaches (1000).
+
+## 3. Enabled 2-to-4 decoder
+
+The decoder has a two-bit input `a[1:0]`, an active-high enable `en`, and a four-bit output `b[3:0]`.
+
+- When `en = 0`, all outputs are 0.
+- When `en = 1`, exactly one output is high.
+- The output ordering follows the report: input `00` selects `b[0]`; input `11` selects `b[3]`.
+
+The four output equations are:
+
+```text
+b[3] = en &  a[1] &  a[0]
+b[2] = en &  a[1] & ~a[0]
+b[1] = en & ~a[1] &  a[0]
+b[0] = en & ~a[1] & ~a[0]
+```
+
+**Derivation**
+
+| K-map work — page 1 | K-map work — page 2 | K-map work — page 3 |
+|---|---|---|
+| ![Decoder derivation page 1](FPGA_Lab_Images/images/lab1_decoder_derivation_1.jpg) | ![Decoder derivation page 2](FPGA_Lab_Images/images/lab1_decoder_derivation_2.jpg) | ![Decoder derivation page 3](FPGA_Lab_Images/images/lab1_decoder_derivation_3.jpg) |
+
+**Implementation and results**
+
+![Decoder Verilog from the report](FPGA_Lab_Images/images/lab1_decoder_verilog_code.jpg)
+
+| ModelSim simulation | DE2-115 board demonstration |
+|---|---|
+| ![Decoder ModelSim waveform](FPGA_Lab_Images/images/lab1_decoder_modelsim.jpg) | ![Decoder board result](FPGA_Lab_Images/images/lab1_decoder_board_result.jpg) |
+
+The report records that input (00) produces (0001) when enabled, and input (11) produces (1000). Its board example enables the decoder with input (00), lighting `b[0]`.
 
 ---
 
-## 3. 2-to-4 decoder with enable
+## Reproducible source-code verification
 
-The decoder has an enable input (`en`) and a 2-bit input (`a1`, `a0`) and drives four outputs. When `en` is 0, every output is 0. When `en` is 1, the 2-bit input selects which one output is active. Each of the four outputs needed its own Karnaugh map, and the four expressions were coded in Verilog. On the board, three switches set the inputs and four LEDs showed the outputs.
+The additional self-checking testbench checks every input combination:
 
-<table>
-  <tr>
-    <td align="center"><img src="FPGA_Lab_Images/images/lab1_decoder_derivation_1.jpg" width="300" alt="Decoder derivation, part 1"><br><sub>Derivation (1 of 3).</sub></td>
-    <td align="center"><img src="FPGA_Lab_Images/images/lab1_decoder_derivation_2.jpg" width="300" alt="Decoder derivation, part 2"><br><sub>Derivation (2 of 3).</sub></td>
-    <td align="center"><img src="FPGA_Lab_Images/images/lab1_decoder_derivation_3.jpg" width="300" alt="Decoder derivation, part 3"><br><sub>Derivation (3 of 3).</sub></td>
-  </tr>
-</table>
+| Circuit | Cases checked |
+|---|---:|
+| 2-bit comparator | 4 × 4 = 16 |
+| 4-bit comparator | 16 × 16 = 256 |
+| Enabled 2-to-4 decoder | 2 × 4 = 8 |
+| **Total** | **280** |
 
-<p align="center">
-  <img src="FPGA_Lab_Images/images/lab1_decoder_verilog_code.jpg" width="680" alt="Verilog code for the decoder"><br>
-  <sub>Verilog code.</sub>
-</p>
+Run with Icarus Verilog from the repository root:
 
-<table>
-  <tr>
-    <td align="center"><img src="FPGA_Lab_Images/images/lab1_decoder_modelsim.jpg" width="440" alt="ModelSim results for the decoder"><br><sub>ModelSim results.</sub></td>
-    <td align="center"><img src="FPGA_Lab_Images/images/lab1_decoder_board_result.jpg" width="440" alt="DE2-115 board result for the decoder"><br><sub>Board result.</sub></td>
-  </tr>
-</table>
+```bash
+iverilog -g2001 -o lab1_tb \
+  src/gt_2bit.v src/eq2.v src/gt_4bit.v src/decoder.v sim/tb_lab1.v
+vvp lab1_tb
+```
 
-In simulation, the outputs were all 0 while `en` was 0. With `en` at 1, an input of 00 gave 0001 and an input of 11 gave 1000. On the board, with only `en` switched on (input 100), LED 0 (`b[0]`) lit.
+A successful run prints:
 
----
+```text
+PASS: all 280 test cases passed.
+```
 
-## Discussion
+This testbench checks the logic exhaustively at the module level. It does not replace the original Quartus pin assignments, timing constraints, or a physical DE2-115 board build.
 
-The hardest part of the design was working out how to compare two 4-bit inputs using the 2-bit greater-than circuit and the `eq2` equality module. We solved it by splitting each input into upper and lower halves, with help from lecture. The other difficulties came from being new to Quartus Prime and ModelSim, and they faded as the lab went on.
+## Tools and concepts
 
-## Tools
+- **HDL:** Verilog
+- **Design and implementation:** Quartus Prime
+- **Simulation documented in the report:** ModelSim
+- **Hardware:** Altera DE2-115 FPGA development board
+- **Digital design methods:** truth tables, Karnaugh maps, Boolean expressions, and hierarchical module design
 
-Verilog, Quartus Prime, ModelSim, and the DE2-115 FPGA board.
+## Notes on project contents
+
+The images in `FPGA_Lab_Images/images/` document the derivations, code screenshots, simulations, and board demonstrations included in the submitted lab report. The Verilog source and self-checking testbench are provided separately so the logic can be inspected and simulated without relying on screenshots.
+
+The repository does not currently include the original Quartus project archive, device pin-assignment file, or original ModelSim project. Therefore, the source-level testbench is reproducible, while recreating the exact board setup still requires the original hardware configuration details.

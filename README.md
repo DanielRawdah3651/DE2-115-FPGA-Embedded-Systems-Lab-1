@@ -12,7 +12,7 @@ This project contains three combinational logic designs implemented in Verilog a
 2. 4-bit unsigned greater-than comparator
 3. Enabled 2-to-4 decoder
 
-The repository presents the Verilog implementations, the original handwritten design work, and the original ModelSim simulation evidence. The two handwritten pages are shown in full and are kept intact; the README refers to the relevant sections within each page.
+The repository focuses on the **actual circuit implementations, truth tables, and ModelSim simulation evidence**. It does not reproduce or embed the lab report.
 
 ## Repository structure
 
@@ -27,8 +27,8 @@ The repository presents the Verilog implementations, the original handwritten de
 ├── sim/
 │   └── tb_lab1.v
 └── FPGA_Lab_Actual_Evidence/fpga_evidence_upload/assets/
-    ├── handwritten-2bit-comparator-full-page.webp
-    ├── handwritten-2to4-decoder-full-page.webp
+    ├── truth-table-2bit-comparator.jpg
+    ├── truth-table-2to4-decoder.jpg
     ├── modelsim-2bit-comparator.jpg
     ├── modelsim-4bit-comparator-part1.jpg
     ├── modelsim-4bit-comparator-part2.jpg
@@ -37,9 +37,9 @@ The repository presents the Verilog implementations, the original handwritten de
 
 ## 1. 2-bit unsigned greater-than comparator
 
-The circuit compares two 2-bit values, (A B) and (C D), and asserts `gt` only when the first value is greater than the second. The complete handwritten page below is preserved exactly as provided. The truth table is on the left side of the page, the Karnaugh map is on the upper-right, and the minimized Boolean expression is written beneath the map.
+The circuit compares two 2-bit values, (A B) and (C D), and asserts `gt` only when the first value is greater than the second. The truth table below is taken from the original lab work.
 
-![Complete original handwritten 2-bit comparator page](FPGA_Lab_Actual_Evidence/fpga_evidence_upload/assets/handwritten-2bit-comparator-full-page.webp)
+![Original 2-bit comparator truth table](FPGA_Lab_Actual_Evidence/fpga_evidence_upload/assets/truth-table-2bit-comparator.jpg)
 
 ### Verilog implementation
 
@@ -139,9 +139,7 @@ The lab report does not provide a complete 256-row 4-bit truth-table image; the 
 
 The decoder has a 2-bit input `a`, an active-high enable `en`, and a 4-bit output `b`. When `en=0`, all outputs are zero. When `en=1`, exactly one output is asserted for each input combination.
 
-The complete handwritten decoder page below is preserved exactly as uploaded, without cropping or splitting. It contains the four output sections `b[3]`, `b[2]`, `b[1]`, and `b[0]`, with a truth table and Karnaugh map for each output.
-
-![Complete original handwritten 2-to-4 decoder page](FPGA_Lab_Actual_Evidence/fpga_evidence_upload/assets/handwritten-2to4-decoder-full-page.webp)
+![Original enabled 2-to-4 decoder truth tables](FPGA_Lab_Actual_Evidence/fpga_evidence_upload/assets/truth-table-2to4-decoder.jpg)
 
 ### Verilog implementation
 

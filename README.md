@@ -26,7 +26,7 @@ The repository focuses on the **actual circuit implementations, truth tables, an
 │   └── decoder.v
 ├── sim/
 │   └── tb_lab1.v
-└── assets/
+└── FPGA_Lab_Actual_Evidence/fpga_evidence_upload/assets/
     ├── truth-table-2bit-comparator.jpg
     ├── truth-table-2to4-decoder.jpg
     ├── modelsim-2bit-comparator.jpg
@@ -39,7 +39,7 @@ The repository focuses on the **actual circuit implementations, truth tables, an
 
 The circuit compares two 2-bit values, (A B) and (C D), and asserts `gt` only when the first value is greater than the second. The truth table below is taken from the original lab work.
 
-![Original 2-bit comparator truth table](assets/truth-table-2bit-comparator.jpg)
+![Original 2-bit comparator truth table](FPGA_Lab_Actual_Evidence/fpga_evidence_upload/assets/truth-table-2bit-comparator.jpg)
 
 ### Verilog implementation
 
@@ -65,7 +65,7 @@ endmodule
 
 The waveform below is the original ModelSim simulation capture. It shows the two 2-bit inputs changing and the comparator output responding to whether (a>b).
 
-![2-bit comparator ModelSim waveform](assets/modelsim-2bit-comparator.jpg)
+![2-bit comparator ModelSim waveform](FPGA_Lab_Actual_Evidence/fpga_evidence_upload/assets/modelsim-2bit-comparator.jpg)
 
 ## 2. 4-bit unsigned greater-than comparator
 
@@ -129,9 +129,9 @@ endmodule
 
 These are the two original ModelSim waveform captures for the 4-bit comparator.
 
-![4-bit comparator ModelSim waveform — first capture](assets/modelsim-4bit-comparator-part1.jpg)
+![4-bit comparator ModelSim waveform — first capture](FPGA_Lab_Actual_Evidence/fpga_evidence_upload/assets/modelsim-4bit-comparator-part1.jpg)
 
-![4-bit comparator ModelSim waveform — second capture](assets/modelsim-4bit-comparator-part2.jpg)
+![4-bit comparator ModelSim waveform — second capture](FPGA_Lab_Actual_Evidence/fpga_evidence_upload/assets/modelsim-4bit-comparator-part2.jpg)
 
 The lab report does not provide a complete 256-row 4-bit truth-table image; the simulation waveforms are shown as the original verification evidence.
 
@@ -139,7 +139,7 @@ The lab report does not provide a complete 256-row 4-bit truth-table image; the 
 
 The decoder has a 2-bit input `a`, an active-high enable `en`, and a 4-bit output `b`. When `en=0`, all outputs are zero. When `en=1`, exactly one output is asserted for each input combination.
 
-![Original enabled 2-to-4 decoder truth tables](assets/truth-table-2to4-decoder.jpg)
+![Original enabled 2-to-4 decoder truth tables](FPGA_Lab_Actual_Evidence/fpga_evidence_upload/assets/truth-table-2to4-decoder.jpg)
 
 ### Verilog implementation
 
@@ -162,7 +162,7 @@ endmodule
 
 The original waveform shows the decoder output remaining `0000` while disabled, then selecting the corresponding output bit as the 2-bit input changes.
 
-![2-to-4 decoder ModelSim waveform](assets/modelsim-2to4-decoder.jpg)
+![2-to-4 decoder ModelSim waveform](FPGA_Lab_Actual_Evidence/fpga_evidence_upload/assets/modelsim-2to4-decoder.jpg)
 
 ## Source-level verification
 

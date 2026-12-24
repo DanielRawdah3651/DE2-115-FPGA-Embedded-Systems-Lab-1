@@ -139,11 +139,9 @@ The lab report does not provide a complete 256-row 4-bit truth-table image; the 
 
 The decoder has a 2-bit input `a`, an active-high enable `en`, and a 4-bit output `b`. When `en=0`, all outputs are zero. When `en=1`, exactly one output is asserted for each input combination.
 
-The complete handwritten decoder work is preserved as one page, without cropping or splitting. It contains the four output sections `b[3]`, `b[2]`, `b[1]`, and `b[0]`; each section has its truth table, Karnaugh map, and corresponding logic expression. The final `b[0]` section continues at the top of the next photographed page, which is also kept whole.
+The complete handwritten decoder page below is preserved exactly as uploaded, without cropping or splitting. It contains the four output sections `b[3]`, `b[2]`, `b[1]`, and `b[0]`, with a truth table and Karnaugh map for each output.
 
-![Complete original handwritten 2-to-4 decoder page — first sheet](FPGA_Lab_Actual_Evidence/fpga_evidence_upload/assets/handwritten-2to4-decoder-full-page-1.webp)
-
-![Complete original handwritten 2-to-4 decoder page — second sheet](FPGA_Lab_Actual_Evidence/fpga_evidence_upload/assets/handwritten-2to4-decoder-full-page-2.webp)
+![Complete original handwritten 2-to-4 decoder page](FPGA_Lab_Actual_Evidence/fpga_evidence_upload/assets/handwritten-2to4-decoder-full-page.webp)
 
 ### Verilog implementation
 
